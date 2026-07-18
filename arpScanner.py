@@ -28,7 +28,7 @@ def resolveVendor(mac):
 def getArguments():
     parser = argparse.ArgumentParser(description='ARP Scanner')
 
-    parser.add_argument('-t', '--target', help='Target address or network', type=str, required=True)
+    parser.add_argument('-t', '--target', help='Target address or network', type=str)
 
     parser.add_argument('-d', '--debug', help='Show offline hosts too', action='store_true')
     parser.add_argument('-q', '--quiet', help='Only print IPs, no extra text', action='store_true')
@@ -47,7 +47,7 @@ def parseTarget(target_str):
             return list(network.hosts())
 
         except ValueError:
-            print(colored("[*] Invalid IP address or network", "red"))
+            print(colored("[!] Invalid IP address or network", "red"))
             exit(1)
 
 
@@ -57,7 +57,7 @@ def arpScanner(targets, results):
 
     packet = broadcast_packet / arp_packet
 
-    answered, unanswered = scapy.srp(packet, timeout=3, retry=3, iface="Realtek Gaming GbE Family Controller", verbose=False)
+    answered, unanswered = scapy.srp(packet, timeout=3, retry=3, verbose=False)
 
     for sent, received in answered:
         results.put({
@@ -109,6 +109,10 @@ def printResults(results, debFlag, quietFlag):
 
 def main():
     args = getArguments()
+
+    if not args.target:
+        print(colored("[!] Target is required", "red"))
+        exit(1)
 
     targets = parseTarget(args.target)
     results = scanTargets(targets)
